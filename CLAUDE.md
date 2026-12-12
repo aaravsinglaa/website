@@ -303,3 +303,4 @@ Education, GPA, and awards & scholarships appear in the Home "Education" block (
 - **Regenerate OG image / PNG favicons**: `node scripts/make-images.mjs`.
 - **Site URL**: set `SITE_URL` in the deploy environment (used for canonical, OG, sitemap, RSS). Default in `astro.config.mjs` is a placeholder.
 - **Update resume**: replace `public/resume.pdf`.
+- **Deploy**: live at https://aaravsingla.vercel.app (Vercel project `website`, team `singla5`, linked to GitHub `aaravsinglaa/website`). Every push to `main` redeploys production; `SITE_URL` is set in Vercel for production and preview.
