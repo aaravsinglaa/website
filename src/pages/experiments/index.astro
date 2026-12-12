@@ -1,0 +1,84 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+
+const experiments = (await getCollection("experiments"))
+  .map((e) => e.data)
+  .sort((a, b) => b.date.localeCompare(a.date));
+const hrefFor = (e: (typeof experiments)[number]) => e.href ?? `/experiments/${e.id}/`;
+const isExternal = (h: string) => /^https?:\/\//.test(h);
+---
+<Base title="Experiments" description="Small web toys and sketches." wide>
+  <header class="page-head">
+    <h1>Experiments</h1>
+    <p>Small web toys and sketches.</p>
+  </header>
+  <ul class="grid">
+    {experiments.map((e) => (
+      <li>
+        <a class="card" href={hrefFor(e)}>
+          {e.thumbnail && (
+            <Image src={e.thumbnail} alt="" width={480} class="thumb" />
+          )}
+          <span class="title">
+            {e.title}
+            {isExternal(hrefFor(e)) && <span aria-hidden="true"> ↗</span>}
+            {isExternal(hrefFor(e)) && <span class="sr-only"> (external)</span>}
+          </span>
+          <span class="desc">{e.description}</span>
+          <time class="mono muted" datetime={e.date}>{e.date}</time>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
+    gap: var(--cell);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    height: 100%;
+    padding: var(--cell);
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .card:hover {
+    border-color: var(--link);
+    color: var(--text);
+  }
+  .card:hover .title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--link);
+  }
+  .thumb {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--rule);
+    margin-bottom: 0.5rem;
+  }
+  .title {
+    font-weight: 600;
+    font-size: 1.05rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--link);
+  }
+  .desc {
+    flex: 1;
+    font-size: 0.95rem;
+  }
+</style>

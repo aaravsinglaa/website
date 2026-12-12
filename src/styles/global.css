@@ -1,0 +1,312 @@
+/* Global styles. Palettes, typography, grid background, and shared bits.
+   See CLAUDE.md section 4 for the design rules this file implements. */
+
+/* Size-adjusted local fallbacks so swapping in the web fonts does not shift layout. */
+@font-face {
+  font-family: "Source Serif Fallback";
+  src: local("Iowan Old Style"), local("Georgia");
+  size-adjust: 97%;
+  ascent-override: 95%;
+  descent-override: 31%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Plex Mono Fallback";
+  src: local("Menlo"), local("Consolas"), local("Courier New");
+  size-adjust: 100%;
+  ascent-override: 102%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --serif: "Source Serif 4 Variable", "Source Serif 4", "Source Serif Fallback", "Iowan Old Style", Georgia, serif;
+  --mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, Menlo, monospace;
+
+  --cell: 24px;
+  --measure: 68ch;
+  --content: 720px;
+  --wide: 960px;
+
+  /* Ink on paper (default) */
+  --bg: #f6f1e7;
+  --grid: #e6dfd1;
+  --text: #1a1714;
+  --muted: #6b6258;
+  --rule: #d6cdbc;
+  --link: #9e1b1b;
+  --link-hover: #741212;
+  --code-bg: #efe8da;
+  --selection: rgb(158 27 27 / 0.18);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* Charcoal grid */
+  --bg: #1e1c1a;
+  --grid: #2b2825;
+  --text: #ece4d4;
+  --muted: #a0978a;
+  --rule: #3a3531;
+  --link: #d9a441;
+  --link-hover: #ebbe6a;
+  --code-bg: #262320;
+  --selection: rgb(217 164 65 / 0.25);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (min-width: 640px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  line-height: 1.6;
+  color: var(--text);
+  background-color: var(--bg);
+  /* Graph paper: two hard 1px line patterns. Not a colour gradient. */
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: -1px -1px;
+  overflow-wrap: break-word;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+/* ---------- Typography ---------- */
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+  margin: 0;
+}
+h1 {
+  font-size: 2.25rem;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: 1.5rem;
+}
+h3 {
+  font-size: 1.15rem;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.muted {
+  color: var(--muted);
+}
+
+/* Section labels: letter-spaced mono, lowercase source text. */
+.label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -100px;
+  padding: 0.25rem 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--link);
+  z-index: 10;
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* ---------- Layout ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--content) + 2 * var(--cell));
+  margin: 0 auto;
+  padding: 0 var(--cell);
+}
+.wrap.wide {
+  max-width: calc(var(--wide) + 2 * var(--cell));
+}
+
+main {
+  flex: 1;
+  padding-top: calc(var(--cell) * 2);
+  padding-bottom: calc(var(--cell) * 3);
+}
+@media (min-width: 640px) {
+  main {
+    padding-top: calc(var(--cell) * 3);
+  }
+}
+
+.page-head {
+  margin-bottom: calc(var(--cell) * 2);
+}
+.page-head p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+section + section {
+  margin-top: calc(var(--cell) * 2);
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.25rem;
+  margin-bottom: 1rem;
+}
+.section-head .label {
+  margin: 0;
+}
+.section-head a {
+  font-size: 0.9rem;
+}
+
+/* Simple tag list in small monospace. */
+.tags {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Middle-dot separated inline list. */
+.dots {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+.dots li:not(:last-child)::after {
+  content: "\00B7";
+  color: var(--muted);
+  padding: 0 0.5em;
+}
+
+/* Entries for Work and Impact. */
+.entries {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.entry {
+  padding: var(--cell) 0;
+  border-top: 1px solid var(--rule);
+}
+.entry:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+.entry-meta {
+  margin: 0.15rem 0 0.75rem;
+  color: var(--muted);
+}
+.entry ul {
+  list-style: disc;
+  padding-left: 1.2rem;
+  margin: 0;
+}
+.entry li + li {
+  margin-top: 0.35rem;
+}
+.entry li::marker {
+  color: var(--muted);
+}
+.highlight {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  margin: 0 0 0.75rem;
+}

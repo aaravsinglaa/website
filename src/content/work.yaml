@@ -1,0 +1,29 @@
+# Work experience. Newest first is handled by the page (sorted by start date).
+# Fields: id, role, org, url?, location?, start (YYYY-MM), end? (omit = Present),
+#         bullets[], tags[]?, featured?
+
+- id: ordinum
+  role: Co-Founder
+  org: Ordinum
+  url: https://ordinum.org
+  location: Toronto, ON
+  start: 2026-07
+  bullets:
+    - Building a software testing platform that isolates failures, verifies fixes, and captures regression tests across APIs, AI agents, messaging systems, and robotics simulation.
+    - Led product design and customer development for the workflow, from first failure report through fix verification and regression coverage.
+    - Built the prototype around working integrations with PocketBase, Mosquitto and NanoMQ, and ROS 2 Nav2.
+    - "Example result: a reference AI agent kept doing delegated work after cancellation; we turned that failure into a regression test."
+  tags: [testing, ai-agents, mqtt, ros2]
+  featured: true
+
+- id: options-research
+  role: Self-directed options trader
+  org: Personal options portfolio
+  location: Toronto, ON
+  start: 2026-09
+  bullets:
+    - Built five AI research agents to investigate options trades, combining current and historical news with an independent review of the case for and against each position.
+    - Paired a thesis agent that builds the case for a trade with a skeptical agent that explains how it could fail.
+    - Combine historical earnings reactions with weekly and monthly chart levels, and review charts personally before any trade.
+    # NOTE: the resume's dollar figure (trading gains) is intentionally NOT published. Aarav decided this; do not add it.
+  tags: [ai-agents, research]

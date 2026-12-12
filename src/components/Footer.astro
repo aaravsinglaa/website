@@ -1,0 +1,33 @@
+---
+import { site } from "../content/site";
+
+const built = new Date().toISOString().slice(0, 10);
+const { wide = false } = Astro.props as { wide?: boolean };
+---
+<footer class="site-footer">
+  <div class:list={["wrap", { wide }]}><div class="inner">
+    <ul class="dots">
+      <li><a href={site.socials.github} rel="me">GitHub<span class="sr-only"> (external)</span></a></li>
+      <li><a href={site.socials.linkedin} rel="me">LinkedIn<span class="sr-only"> (external)</span></a></li>
+      <li><a href={site.socials.x} rel="me">X<span class="sr-only"> (external)</span></a></li>
+      <li><a href={`mailto:${site.email}`}>Email</a></li>
+      <li><a href={site.resume} target="_blank" rel="noopener">Resume<span class="sr-only"> (PDF, opens in a new tab)</span></a></li>
+      <li><a href="/rss.xml">RSS</a></li>
+    </ul>
+    <p class="mono muted">
+      © 2026 {site.name} · last updated <time datetime={built}>{built}</time>
+    </p>
+  </div></div>
+</footer>
+
+<style>
+  .inner {
+    border-top: 1px solid var(--rule);
+    padding-top: var(--cell);
+    padding-bottom: calc(var(--cell) * 2);
+    font-size: 0.9rem;
+  }
+  .site-footer p {
+    margin: 0.5rem 0 0;
+  }
+</style>

@@ -1,0 +1,181 @@
+---
+// EXAMPLE EXPERIMENT: replace this folder and its entry in experiments.yaml.
+// Pattern: one self-contained Toy.astro per experiment, vanilla JS, no framework.
+---
+<div class="toy">
+  <canvas
+    id="grid-sketch"
+    width="720"
+    height="432"
+    tabindex="0"
+    role="img"
+    aria-label="Drawing canvas. Drag to fill cells. With the keyboard, use the arrow keys to move and Space to fill or clear a cell."
+  ></canvas>
+  <p class="controls mono">
+    <button type="button" id="grid-sketch-clear">clear</button>
+    <span class="muted">drag to fill cells · arrows + space with a keyboard</span>
+  </p>
+</div>
+
+<script>
+  const CELL = 24;
+  const canvas = document.getElementById("grid-sketch") as HTMLCanvasElement;
+  const ctx = canvas.getContext("2d")!;
+  const clearBtn = document.getElementById("grid-sketch-clear") as HTMLButtonElement;
+
+  const filled = new Set<string>();
+  let cursor = { x: 0, y: 0 };
+  let showCursor = false;
+  let painting: boolean | null = null; // true = filling, false = erasing
+  let last = { x: 0, y: 0 };
+
+  const key = (x: number, y: number) => `${x},${y}`;
+  const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  function resize() {
+    // Fit the canvas to its container in whole cells, at device pixel ratio.
+    const w = Math.floor((canvas.parentElement!.clientWidth - 2) / CELL) * CELL + 1;
+    const h = Math.min(18, Math.max(8, Math.floor((window.innerHeight * 0.55) / CELL))) * CELL + 1;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    const w = canvas.width / (window.devicePixelRatio || 1);
+    const h = canvas.height / (window.devicePixelRatio || 1);
+    ctx.fillStyle = css("--bg");
+    ctx.fillRect(0, 0, w, h);
+    // The canvas draws its own copy of the page grid so cells line up exactly.
+    ctx.fillStyle = css("--grid");
+    for (let x = 0; x <= w; x += CELL) ctx.fillRect(x, 0, 1, h);
+    for (let y = 0; y <= h; y += CELL) ctx.fillRect(0, y, w, 1);
+    ctx.fillStyle = css("--text");
+    for (const k of filled) {
+      const [x, y] = k.split(",").map(Number);
+      ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 1, CELL - 1);
+    }
+    if (showCursor) {
+      ctx.strokeStyle = css("--link");
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cursor.x * CELL + 1, cursor.y * CELL + 1, CELL - 1, CELL - 1);
+    }
+  }
+
+  function cellFrom(e: PointerEvent) {
+    const r = canvas.getBoundingClientRect();
+    return { x: Math.floor((e.clientX - r.left) / CELL), y: Math.floor((e.clientY - r.top) / CELL) };
+  }
+
+  function set(x: number, y: number, on: boolean) {
+    const dpr = window.devicePixelRatio || 1;
+    if (x < 0 || y < 0 || x >= Math.floor(canvas.width / dpr / CELL) || y >= Math.floor(canvas.height / dpr / CELL)) return;
+    if (on) filled.add(key(x, y));
+    else filled.delete(key(x, y));
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    const c = cellFrom(e);
+    painting = !filled.has(key(c.x, c.y));
+    set(c.x, c.y, painting);
+    last = c;
+    canvas.setPointerCapture(e.pointerId);
+    draw();
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (painting === null) return;
+    const c = cellFrom(e);
+    // Fill every cell between the last sample and this one (Bresenham),
+    // so fast strokes do not leave gaps.
+    let { x, y } = last;
+    const dx = Math.abs(c.x - x), dy = -Math.abs(c.y - y);
+    const sx = x < c.x ? 1 : -1, sy = y < c.y ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      set(x, y, painting);
+      if (x === c.x && y === c.y) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x += sx; }
+      if (e2 <= dx) { err += dx; y += sy; }
+    }
+    last = c;
+    draw();
+  });
+  const stop = () => (painting = null);
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
+
+  canvas.addEventListener("focus", () => {
+    showCursor = canvas.matches(":focus-visible");
+    draw();
+  });
+  canvas.addEventListener("blur", () => {
+    showCursor = false;
+    draw();
+  });
+  canvas.addEventListener("keydown", (e) => {
+    const dpr = window.devicePixelRatio || 1;
+    const maxX = Math.floor(canvas.width / dpr / CELL) - 1;
+    const maxY = Math.floor(canvas.height / dpr / CELL) - 1;
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    };
+    if (moves[e.key]) {
+      const [dx, dy] = moves[e.key];
+      cursor = { x: Math.min(maxX, Math.max(0, cursor.x + dx)), y: Math.min(maxY, Math.max(0, cursor.y + dy)) };
+    } else if (e.key === " " || e.key === "Enter") {
+      set(cursor.x, cursor.y, !filled.has(key(cursor.x, cursor.y)));
+    } else {
+      return;
+    }
+    e.preventDefault();
+    showCursor = true;
+    draw();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    filled.clear();
+    draw();
+  });
+
+  // Redraw in the new colours when the theme changes.
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  window.addEventListener("resize", resize);
+  resize();
+</script>
+
+<style>
+  .toy canvas {
+    display: block;
+    max-width: 100%;
+    border: 1px solid var(--rule);
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+  }
+  .controls button {
+    font: inherit;
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 0.1rem 0.5rem;
+    cursor: pointer;
+  }
+  .controls button:hover {
+    border-color: var(--link);
+  }
+</style>

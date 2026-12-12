@@ -1,0 +1,48 @@
+---
+import type { Post } from "../lib/content";
+
+interface Props {
+  posts: Post[];
+  summaries?: boolean;
+}
+const { posts, summaries = true } = Astro.props;
+---
+<ul class="posts">
+  {posts.map((p) => (
+    <li>
+      <time class="mono muted" datetime={p.date}>{p.date}</time>
+      <div>
+        <a href={p.href}>
+          {p.title}
+          {p.external && <span aria-hidden="true"> ↗</span>}
+          {p.external && <span class="sr-only"> (external)</span>}
+        </a>
+        {summaries && <p>{p.summary}</p>}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .posts li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0 1rem;
+    align-items: baseline;
+    padding: 0.4rem 0;
+  }
+  .posts p {
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+  }
+  @media (max-width: 480px) {
+    .posts li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

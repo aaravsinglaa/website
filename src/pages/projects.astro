@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import ProjectItem from "../components/ProjectItem.astro";
+import { getProjects } from "../lib/content";
+
+const projects = await getProjects();
+---
+<Base title="Projects" description="Things I have built.">
+  <header class="page-head">
+    <h1>Projects</h1>
+  </header>
+  <ul class="entries">
+    {projects.map((p) => <ProjectItem project={p} />)}
+  </ul>
+</Base>

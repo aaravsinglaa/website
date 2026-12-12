@@ -1,0 +1,143 @@
+---
+import Base from "../layouts/Base.astro";
+import PostList from "../components/PostList.astro";
+import ProjectItem from "../components/ProjectItem.astro";
+import { site } from "../content/site";
+import { getWork, getPosts, getProjects } from "../lib/content";
+import { formatRange } from "../lib/dates";
+
+const work = (await getWork()).slice(0, 3);
+const posts = (await getPosts()).slice(0, 3);
+const featured = (await getProjects()).filter((p) => p.featured).slice(0, 3);
+const edu = site.education;
+---
+<Base>
+  <div class="intro">
+    <h1>{site.name}</h1>
+    <p>
+      I study Computer Engineering at McMaster University and co-founded Ordinum, where we build a
+      testing platform that isolates failures, verifies fixes, and turns them into regression tests.
+      I like systems that have to behave under pressure: controllers, telemetry pipelines, and AI
+      agents.
+    </p>
+    <ul class="dots" aria-label="Links">
+      <li><a href={site.socials.github} rel="me">GitHub<span class="sr-only"> (external)</span></a></li>
+      <li><a href={site.socials.linkedin} rel="me">LinkedIn<span class="sr-only"> (external)</span></a></li>
+      <li><a href={site.socials.x} rel="me">X<span class="sr-only"> (external)</span></a></li>
+      <li><a href={`mailto:${site.email}`}>Email</a></li>
+      <li><a href={site.resume} target="_blank" rel="noopener">Resume<span class="sr-only"> (PDF, opens in a new tab)</span></a></li>
+    </ul>
+  </div>
+
+  <section aria-labelledby="edu">
+    <div class="section-head"><h2 class="label" id="edu">Education</h2></div>
+    <p class="edu">
+      <strong>{edu.school}</strong>, {edu.degree}, expected {edu.expected}
+      <span class="muted"> · GPA {edu.gpa} · {edu.location}</span>
+    </p>
+    <h3 class="sub">Awards &amp; scholarships</h3>
+    <ul class="awards">
+      {edu.awards.map((a) => (
+        <li>
+          {a.name}
+          {"amount" in a && a.amount && <span class="mono muted"> · {a.amount}</span>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="recently">
+    <div class="section-head">
+      <h2 class="label" id="recently">Recently</h2>
+      <a href="/work/">All work →</a>
+    </div>
+    <ul class="recent">
+      {work.map((w) => (
+        <li>
+          <div class="recent-head">
+            <span><strong>{w.role}</strong>, {w.org}</span>
+            <span class="mono muted">{formatRange(w.start, w.end)}</span>
+          </div>
+          <p>{w.bullets[0]}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {posts.length > 0 && (
+    <section aria-labelledby="writing">
+      <div class="section-head">
+        <h2 class="label" id="writing">Writing</h2>
+        <a href="/writing/">All writing →</a>
+      </div>
+      <PostList posts={posts} summaries={false} />
+    </section>
+  )}
+
+  {featured.length > 0 && (
+    <section aria-labelledby="projects">
+      <div class="section-head">
+        <h2 class="label" id="projects">Projects</h2>
+        <a href="/projects/">All projects →</a>
+      </div>
+      <ul class="plain">
+        {featured.map((p) => <ProjectItem project={p} heading="h3" />)}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .intro {
+    margin-bottom: calc(var(--cell) * 2);
+  }
+  .intro h1 {
+    margin-bottom: 1rem;
+  }
+  .intro p {
+    max-width: var(--measure);
+  }
+  .edu {
+    margin-bottom: 0.75rem;
+  }
+  .sub {
+    font-size: 1rem;
+    font-weight: 600;
+    font-style: italic;
+    margin: 0 0 0.25rem;
+  }
+  .awards {
+    padding-left: 1.2rem;
+    margin: 0;
+  }
+  .awards li::marker {
+    color: var(--muted);
+  }
+  .recent,
+  .plain {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .recent li + li {
+    margin-top: 1rem;
+  }
+  .recent-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1rem;
+  }
+  .recent p {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+  }
+  .plain :global(.project:first-child) {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .plain :global(.project:last-child) {
+    border-bottom: 0;
+  }
+</style>

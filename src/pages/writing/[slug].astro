@@ -1,0 +1,38 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { getLocalPosts, readingTime } from "../../lib/content";
+import "../../styles/prose.css";
+
+export async function getStaticPaths() {
+  const posts = await getLocalPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const minutes = readingTime(post.body);
+---
+<Base title={post.data.title} description={post.data.summary} type="article">
+  <article class="post">
+    <header class="page-head">
+      <h1>{post.data.title}</h1>
+      <p class="mono">
+        <time datetime={post.data.date}>{post.data.date}</time> · {minutes} min read
+      </p>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <p class="back"><a href="/writing/">← all writing</a></p>
+  </article>
+</Base>
+
+<style>
+  .post {
+    max-width: var(--measure);
+  }
+  .back {
+    margin-top: calc(var(--cell) * 2);
+  }
+</style>

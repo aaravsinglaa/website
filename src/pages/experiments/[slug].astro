@@ -1,0 +1,38 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+
+// Each experiment's toy lives in src/experiments/<id>/Toy.astro. Only the
+// matching module is rendered on its page, so its script ships only there.
+const toys = import.meta.glob<{ default: any }>("../../experiments/*/Toy.astro", { eager: true });
+
+export async function getStaticPaths() {
+  const all = await getCollection("experiments");
+  return all
+    .filter((e) => !e.data.href)
+    .map((e) => ({ params: { slug: e.id }, props: { exp: e.data } }));
+}
+
+const { exp } = Astro.props;
+const mod = toys[`../../experiments/${exp.id}/Toy.astro`];
+if (!mod) {
+  throw new Error(
+    `Experiment "${exp.id}" has no src/experiments/${exp.id}/Toy.astro. Add one, or set \`href\` in experiments.yaml.`,
+  );
+}
+const Toy = mod.default;
+---
+<Base title={exp.title} description={exp.description} wide>
+  <header class="page-head">
+    <h1>{exp.title}</h1>
+    <p>{exp.description}</p>
+  </header>
+  <Toy />
+  <p class="back"><a href="/experiments/">← all experiments</a></p>
+</Base>
+
+<style>
+  .back {
+    margin-top: calc(var(--cell) * 2);
+  }
+</style>

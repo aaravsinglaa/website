@@ -1,0 +1,59 @@
+---
+import { formatRange } from "../lib/dates";
+
+interface Props {
+  role: string;
+  org: string;
+  url?: string;
+  location?: string;
+  start: string;
+  end?: string;
+  bullets: string[];
+  tags?: string[];
+  highlight?: string;
+}
+const { role, org, url, location, start, end, bullets, tags, highlight } = Astro.props;
+---
+<li class="entry">
+  <div class="entry-head">
+    <h2 class="entry-title">
+      {role},{" "}
+      {url ? <a href={url}>{org}<span class="sr-only"> (external)</span></a> : <span>{org}</span>}
+    </h2>
+    <span class="mono muted">{formatRange(start, end)}</span>
+  </div>
+  {location && <p class="entry-meta">{location}</p>}
+  {!location && <div class="spacer"></div>}
+  {highlight && <p class="highlight">{highlight}</p>}
+  <ul>
+    {bullets.map((b) => <li>{b}</li>)}
+  </ul>
+  {tags && tags.length > 0 && (
+    <ul class="tags" aria-label="Tags">
+      {tags.map((t) => <li>{t}</li>)}
+    </ul>
+  )}
+</li>
+
+<style>
+  .entry-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .entry-title span {
+    font-weight: 400;
+  }
+  .entry-title a {
+    font-weight: 400;
+  }
+  .spacer {
+    height: 0.75rem;
+  }
+  .entry .tags {
+    padding-left: 0;
+    margin-top: 0.75rem;
+  }
+  .entry .tags li + li {
+    margin-top: 0;
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import Entry from "../components/Entry.astro";
+import { getWork } from "../lib/content";
+
+const work = await getWork();
+---
+<Base title="Work" description="Work experience, newest first.">
+  <header class="page-head">
+    <h1>Work</h1>
+  </header>
+  <ul class="entries">
+    {work.map((w) => <Entry {...w} />)}
+  </ul>
+</Base>

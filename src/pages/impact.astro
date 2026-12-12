@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+import Entry from "../components/Entry.astro";
+import { getImpact } from "../lib/content";
+
+const items = await getImpact();
+---
+<Base title="Impact" description="Volunteering and community work.">
+  <header class="page-head">
+    <h1>Impact</h1>
+    <p>Volunteering and community work.</p>
+  </header>
+  <ul class="entries">
+    {items.map((i) => <Entry {...i} />)}
+  </ul>
+</Base>

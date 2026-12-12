@@ -1,0 +1,83 @@
+---
+import type { Project } from "../lib/content";
+import { LINK_ORDER } from "../lib/content";
+import { linkIcons } from "./icons";
+import { monthYear } from "../lib/dates";
+
+interface Props {
+  project: Project;
+  heading?: "h2" | "h3";
+}
+const { project: p, heading = "h2" } = Astro.props;
+const H = heading;
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+---
+<li class="project">
+  <div class="project-head">
+    <H class="project-name">{p.name}</H>
+    <span class="mono muted">
+      {p.stars > 0 && <span>★ {p.stars}<span class="sr-only"> stars</span></span>}
+      {p.stars > 0 && p.updated && " · "}
+      {p.updated && <span>{p.pushed ? "updated " : ""}{monthYear(p.updated)}</span>}
+    </span>
+  </div>
+  {p.description && <p class="desc">{p.description}</p>}
+  {p.tags.length > 0 && (
+    <ul class="tags" aria-label="Tech">
+      {p.tags.map((t) => <li>{t}</li>)}
+    </ul>
+  )}
+  <ul class="links">
+    {LINK_ORDER.filter((k) => p.links[k]).map((k) => {
+      const Icon = linkIcons[k];
+      const href = p.links[k]!;
+      return (
+        <li>
+          <a href={href}>
+            <Icon />
+            {k}
+            {isExternal(href) && <span class="sr-only"> for {p.name} (external)</span>}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</li>
+
+<style>
+  .project {
+    padding: var(--cell) 0;
+    border-top: 1px solid var(--rule);
+  }
+  .project:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  .project-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1rem;
+  }
+  .project-name {
+    font-size: 1.15rem;
+  }
+  .desc {
+    margin: 0.35rem 0 0;
+  }
+  .links {
+    list-style: none;
+    padding: 0;
+    margin: 0.6rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+</style>

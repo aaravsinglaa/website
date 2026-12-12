@@ -1,0 +1,56 @@
+---
+import { Sun, Moon } from "./icons";
+---
+<button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme">
+  <span class="when-light"><Moon /> dark</span>
+  <span class="when-dark"><Sun /> light</span>
+</button>
+<noscript><style>.theme-toggle { display: none; }</style></noscript>
+
+<script is:inline>
+  (function () {
+    var b = document.getElementById("theme-toggle");
+    function label() {
+      var dark = document.documentElement.dataset.theme === "dark";
+      b.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    }
+    label();
+    b.addEventListener("click", function () {
+      var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      label();
+    });
+  })();
+</script>
+
+<style>
+  .theme-toggle {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 0.1rem 0.45rem;
+    cursor: pointer;
+    line-height: 1.5;
+  }
+  .theme-toggle:hover {
+    color: var(--text);
+    border-color: var(--link);
+  }
+  .theme-toggle span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+  .theme-toggle .when-dark,
+  :global([data-theme="dark"]) .theme-toggle .when-light {
+    display: none;
+  }
+  :global([data-theme="dark"]) .theme-toggle .when-dark {
+    display: inline-flex;
+  }
+</style>

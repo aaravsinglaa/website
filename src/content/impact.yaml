@@ -1,0 +1,13 @@
+# Volunteering, community and leadership work.
+# Fields: id, role, org, url?, location?, start (YYYY-MM or YYYY), end?, bullets[], highlight?, tags[]?
+
+- id: special-olympics
+  role: Volunteer & Unified Athlete
+  org: Special Olympics
+  start: "2024"        # Aarav confirmed 2024 to present; month unknown, shown as year only
+  bullets:
+    - Taught basketball, soccer, and volleyball to athletes with intellectual disabilities through community sports programs, helping them practise skills they use in games.
+    - Helped organize events serving 5,000 people.
+    - Competed alongside athletes with intellectual disabilities on Unified teams at Queen's, Western, and Carleton universities.
+  highlight: 5,000 people served
+  tags: [community, sport]

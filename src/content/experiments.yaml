@@ -1,0 +1,10 @@
+# Experiments. Each one gets a page at /experiments/<id>/ backed by
+# src/experiments/<id>/Toy.astro, unless `href` points somewhere else.
+# Fields: id, title, description, date (YYYY-MM-DD), thumbnail?, href?, tags[]?
+
+# EXAMPLE: replace this entry (and src/experiments/grid-sketch/) with a real experiment.
+- id: grid-sketch
+  title: Grid sketch (example)
+  description: An example experiment. Draw on the graph-paper grid; strokes snap to the 24px cells.
+  date: "2026-12-01"
+  tags: [canvas, example]

@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import PostList from "../../components/PostList.astro";
+import { getPosts } from "../../lib/content";
+
+const posts = await getPosts();
+---
+<Base title="Writing" description="Articles and notes.">
+  <header class="page-head">
+    <h1>Writing</h1>
+    <p>Articles and notes. Also available as an <a href="/rss.xml">RSS feed</a>.</p>
+  </header>
+  {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">Nothing published yet.</p>}
+</Base>

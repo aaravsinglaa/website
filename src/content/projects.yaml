@@ -1,0 +1,19 @@
+# Projects. GitHub projects set `repo`; details are fetched at build time and
+# anything written here overrides the fetched value. Personal projects omit
+# `repo` and need a `description`.
+# Fields: id, name, repo?, description?, tags[]?, links? {code, demo, video, site, writeup},
+#         date? (YYYY-MM), featured?, hidden?
+
+- id: chargepoint
+  name: ChargePoint
+  repo: aaravsinglaa/chargepoint
+  description: A five-state EV charging controller in C++20 that checks voltage before enabling power, derates output as temperature rises, and latches faults to block unsafe restarts. 14 behaviours verified with CTest in CI; 10M state evaluations in 42.2 ms median.
+  tags: [C++20, CMake, CTest, embedded]
+  featured: true
+
+- id: fleetpulse
+  name: FleetPulse
+  repo: aaravsinglaa/fleetpulse
+  description: A telemetry pipeline and dashboard that tells overheating vehicles apart from vehicles that stopped reporting, with a 10-vehicle simulator and CSV replay. Indexed SQLite handles 10K readings in 9.7 ms median; 24 tests, CI on Python 3.11 and 3.12.
+  tags: [Python, FastAPI, SQLite, JavaScript]
+  featured: true

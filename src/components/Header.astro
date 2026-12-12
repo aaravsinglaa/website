@@ -1,0 +1,94 @@
+---
+import { site } from "../content/site";
+import ThemeToggle from "./ThemeToggle.astro";
+
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/work/", label: "Work" },
+  { href: "/projects/", label: "Projects" },
+  { href: "/impact/", label: "Impact" },
+  { href: "/writing/", label: "Writing" },
+  { href: "/experiments/", label: "Experiments" },
+];
+
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const isExact = (href: string) => path === href;
+const { wide = false } = Astro.props as { wide?: boolean };
+---
+<header class="site-header">
+  <div class:list={["wrap", { wide }]}><div class="bar">
+    <a class="name" href="/">{site.name}</a>
+    <nav aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class={isCurrent(item.href) ? "current" : undefined}
+              aria-current={isExact(item.href) ? "page" : isCurrent(item.href) ? "true" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ThemeToggle />
+    </nav>
+  </div></div>
+</header>
+
+<style>
+  .site-header {
+    padding-top: var(--cell);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .name {
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .name:hover {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+  nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  nav a:hover {
+    color: var(--link-hover);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  nav a.current {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--link);
+  }
+</style>

@@ -1,0 +1,3 @@
+# External posts only (Substack, Medium, etc.). Local posts go in src/content/writing/.
+# Fields: id, title, date (YYYY-MM-DD), summary, href
+[]
